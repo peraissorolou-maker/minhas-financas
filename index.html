@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minhas Finanças</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- para instalar o app no celular -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone-192.png">
+  <link rel="apple-touch-icon" href="icone-180.png">
+  <meta name="theme-color" content="#14181c">
+</head>
+<body>
+
+  <header class="topo">
+    <h1>🌿 Minhas Finanças</h1>
+    <nav class="menu" aria-label="Telas do app">
+      <button type="button" data-tela="visao" class="ativo"><span aria-hidden="true">📊</span> Visão geral</button>
+      <button type="button" data-tela="movimentacoes"><span aria-hidden="true">💸</span> Movimentações</button>
+      <button type="button" data-tela="caixinhas"><span aria-hidden="true">🐷</span> Caixinhas</button>
+      <button type="button" data-tela="meta"><span aria-hidden="true">🎯</span> Meta</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- Navegação entre meses (usada na Visão geral e nas Movimentações) -->
+    <div class="navegador-mes" id="navegadorMes">
+      <button type="button" class="botao-redondo" id="botaoMesAnterior" aria-label="Mês anterior">‹</button>
+      <strong id="nomeDoMes" aria-live="polite"></strong>
+      <button type="button" class="botao-redondo" id="botaoProximoMes" aria-label="Próximo mês">›</button>
+    </div>
+
+    <!-- ============ TELA 1: VISÃO GERAL ============ -->
+    <section class="tela" id="tela-visao">
+      <div class="cartao boas-vindas" id="boasVindas" hidden>
+        <h2>Nada por aqui ainda 🌱</h2>
+        <p>Cadastre sua primeira movimentação ou carregue dados de exemplo para ver o app funcionando.</p>
+        <button type="button" class="botao principal" data-acao="carregar-exemplo">Carregar dados de exemplo</button>
+      </div>
+
+      <div class="grade-resumo">
+        <article class="cartao resumo azul">
+          <span>Entrou</span>
+          <strong id="totalEntrou"></strong>
+        </article>
+        <article class="cartao resumo marrom">
+          <span>Saiu</span>
+          <strong id="totalSaiu"></strong>
+        </article>
+        <article class="cartao resumo verde">
+          <span>Sobrou</span>
+          <strong id="totalSobrou"></strong>
+        </article>
+        <article class="cartao resumo">
+          <span>Índice de poupança</span>
+          <strong id="indicePoupanca"></strong>
+          <small id="textoPoupanca"></small>
+        </article>
+      </div>
+
+      <div class="grade-graficos">
+        <article class="cartao">
+          <h2>Gastos por categoria</h2>
+          <div id="graficoCategorias"></div>
+        </article>
+        <article class="cartao">
+          <h2>Últimos 6 meses</h2>
+          <div id="graficoMeses"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ TELA 2: MOVIMENTAÇÕES ============ -->
+    <section class="tela" id="tela-movimentacoes" hidden>
+      <div class="barra-acoes">
+        <button type="button" class="botao entrada" data-acao="nova-entrada">+ Entrada</button>
+        <button type="button" class="botao saida" data-acao="nova-saida">+ Saída</button>
+        <select id="filtroTipo" aria-label="Filtrar movimentações">
+          <option value="todas">Todas</option>
+          <option value="entrada">Só entradas</option>
+          <option value="saida">Só saídas</option>
+        </select>
+      </div>
+      <div class="cartao">
+        <ul class="lista" id="listaMovimentacoes"></ul>
+      </div>
+    </section>
+
+    <!-- ============ TELA 3: CAIXINHAS ============ -->
+    <section class="tela" id="tela-caixinhas" hidden>
+      <div class="cartao resumo-caixinhas">
+        <div><span>Guardado nas caixinhas</span><strong id="totalNasCaixinhas"></strong></div>
+        <div><span>Dinheiro livre</span><strong id="dinheiroLivre"></strong></div>
+        <button type="button" class="botao principal" data-acao="nova-caixinha">+ Nova caixinha</button>
+      </div>
+      <p class="aviso" id="avisoLivre" hidden></p>
+      <div class="grade-caixinhas" id="listaCaixinhas"></div>
+    </section>
+
+    <!-- ============ TELA 4: META ============ -->
+    <section class="tela" id="tela-meta" hidden>
+      <div class="cartao" id="painelMeta"></div>
+
+      <div class="cartao">
+        <h2>Ajustar minha meta</h2>
+        <form id="formularioMeta" class="formulario" novalidate>
+          <label>Quanto quero ter no total (R$)
+            <input type="text" inputmode="decimal" id="campoMetaValor" placeholder="Ex.: 50.000,00">
+          </label>
+          <div class="linha-campos">
+            <label>Até o mês
+              <select id="campoMetaMes"></select>
+            </label>
+            <label>Do ano
+              <select id="campoMetaAno"></select>
+            </label>
+          </div>
+          <label>Dinheiro que eu já tinha antes de usar o app (R$)
+            <input type="text" inputmode="decimal" id="campoSaldoInicial" placeholder="Ex.: 5.000,00">
+            <small>Poupança, conta, investimentos… Entra no seu total.</small>
+          </label>
+          <p class="erro" id="erroMeta" role="alert"></p>
+          <button type="submit" class="botao principal">Salvar meta</button>
+        </form>
+      </div>
+    </section>
+
+    <footer class="rodape">
+      <button type="button" class="botao discreto" data-acao="carregar-exemplo">Carregar dados de exemplo</button>
+      <button type="button" class="botao discreto" data-acao="apagar-tudo">Apagar tudo</button>
+      <p>Seus dados ficam salvos só neste aparelho. Faça um backup de vez em quando.</p>
+      <button type="button" class="botao entrada" data-acao="exportar">⬇️ Exportar backup</button>
+      <button type="button" class="botao entrada" data-acao="importar">⬆️ Importar backup</button>
+      <input type="file" id="campoArquivo" accept=".json,application/json" hidden>
+      <p id="avisoBackup" role="status"></p>
+    </footer>
+  </main>
+
+  <!-- ============ JANELA: MOVIMENTAÇÃO ============ -->
+  <dialog id="janelaMovimentacao">
+    <form id="formularioMovimentacao" class="formulario" novalidate>
+      <h2 id="tituloMovimentacao"></h2>
+      <label>Descrição
+        <input type="text" id="campoDescricao" maxlength="60" placeholder="Ex.: Mercado">
+      </label>
+      <label>Valor (R$)
+        <input type="text" inputmode="decimal" id="campoValor" placeholder="Ex.: 150,00">
+      </label>
+      <label>Data
+        <input type="date" id="campoData">
+      </label>
+      <label><span id="rotuloCategoria">Categoria</span>
+        <select id="campoCategoria"></select>
+      </label>
+      <p class="erro" id="erroMovimentacao" role="alert"></p>
+      <div class="botoes-janela">
+        <button type="button" class="botao discreto" data-fechar>Cancelar</button>
+        <button type="submit" class="botao principal">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ JANELA: CAIXINHA ============ -->
+  <dialog id="janelaCaixinha">
+    <form id="formularioCaixinha" class="formulario" novalidate>
+      <h2 id="tituloCaixinha"></h2>
+      <label>Nome do sonho
+        <input type="text" id="campoNomeCaixinha" maxlength="40" placeholder="Ex.: Viagem dos sonhos">
+      </label>
+      <label>Ícone
+        <select id="campoIcone">
+          <option>🚗</option><option>🏠</option><option>✈️</option><option>🛟</option>
+          <option>🎓</option><option>💍</option><option>💻</option><option>🐶</option><option>⭐</option>
+        </select>
+      </label>
+      <label>Valor alvo (R$)
+        <input type="text" inputmode="decimal" id="campoValorAlvo" placeholder="Ex.: 10.000,00">
+      </label>
+      <div class="linha-campos">
+        <label>Prazo (opcional)
+          <select id="campoPrazoMes"></select>
+        </label>
+        <label>Ano
+          <select id="campoPrazoAno"></select>
+        </label>
+      </div>
+      <p class="erro" id="erroCaixinha" role="alert"></p>
+      <div class="botoes-janela">
+        <button type="button" class="botao discreto" data-fechar>Cancelar</button>
+        <button type="submit" class="botao principal">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ JANELA: GUARDAR / RESGATAR ============ -->
+  <dialog id="janelaValor">
+    <form id="formularioValor" class="formulario" novalidate>
+      <h2 id="tituloValor"></h2>
+      <p id="dicaValor" class="suave"></p>
+      <label>Valor (R$)
+        <input type="text" inputmode="decimal" id="campoQuantia" placeholder="Ex.: 200,00">
+      </label>
+      <p class="erro" id="erroValor" role="alert"></p>
+      <div class="botoes-janela">
+        <button type="button" class="botao discreto" data-fechar>Cancelar</button>
+        <button type="submit" class="botao principal" id="botaoConfirmarValor"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ JANELA: CONFIRMAÇÃO ============ -->
+  <dialog id="janelaConfirmar">
+    <div class="formulario">
+      <h2>Tem certeza?</h2>
+      <p id="textoConfirmar"></p>
+      <div class="botoes-janela">
+        <button type="button" class="botao discreto" data-fechar>Cancelar</button>
+        <button type="button" class="botao saida" id="botaoSim">Sim, continuar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="dica" id="dicaGrafico" role="tooltip" hidden></div>
+
+  <noscript>Este app precisa de JavaScript ativado.</noscript>
+  <script src="app.js"></script>
+</body>
+</html>
